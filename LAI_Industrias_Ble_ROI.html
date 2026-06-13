@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAI · Industrias Blé — Invenova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vino:#7A1F2B; --vino-claro:#9B2C3A; --vino-profundo:#5C141E;
+  --carbon:#161618; --carbon-2:#1E1E20; --gris:#3A3A3E;
+  --hueso:#F6F4F0; --oro:#C9A24B; --oro-claro:#E0C079;
+  --blanco:#FFFFFF; --texto-tenue:#A8A6A8; --linea:rgba(255,255,255,.10);
+  --rojo:#E8636F; --verde:#4ad07d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;background:var(--carbon);color:var(--hueso);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:'Sora',sans-serif;letter-spacing:-.02em}
+
+/* ===== SCROLL CONTAINER ===== */
+#scroller{height:100vh;overflow-y:scroll;scroll-snap-type:y proximity;scroll-behavior:smooth}
+.panel{
+  min-height:100vh;width:100%;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  padding:96px 6vw 90px;scroll-snap-align:start;overflow:hidden;
+}
+.panel-inner{width:100%;max-width:1180px;margin:auto;position:relative;z-index:3}
+
+/* ===== TOP BAR ===== */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:62px;z-index:120;
+  display:flex;align-items:center;justify-content:space-between;padding:0 26px;
+  background:linear-gradient(to bottom,rgba(18,18,20,.92),rgba(18,18,20,0));
+  pointer-events:none;
+}
+#topbar .brand{pointer-events:auto}
+.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:120;display:flex;flex-direction:column;gap:11px}
+.rail a{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);transition:.3s;cursor:pointer;position:relative}
+.rail a.on{background:var(--vino-claro);transform:scale(1.35)}
+.rail a:hover::after{
+  content:attr(data-l);position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;font-family:'Inter'
+}
+@media(max-width:880px){.rail{display:none}}
+
+/* progress line top */
+#scroll-prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--vino),var(--oro));z-index:130;width:0;transition:width .1s}
+
+/* scroll cue */
+.cue{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--texto-tenue);font-size:11px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none}
+.cue .mouse{width:22px;height:34px;border:2px solid rgba(255,255,255,.3);border-radius:12px;position:relative}
+.cue .mouse::after{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:3px;height:7px;border-radius:3px;background:var(--oro-claro);animation:scrolldot 1.6s infinite}
+@keyframes scrolldot{0%{opacity:0;top:6px}40%{opacity:1}80%{opacity:0;top:16px}}
+
+/* ===== reveal on enter ===== */
+.r{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.panel.seen .r{opacity:1;transform:none}
+.panel.seen .r.d1{transition-delay:.12s}
+.panel.seen .r.d2{transition-delay:.24s}
+.panel.seen .r.d3{transition-delay:.36s}
+.panel.seen .r.d4{transition-delay:.48s}
+.panel.seen .r.d5{transition-delay:.6s}
+
+/* ===== TYPO ===== */
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--oro-claro);font-weight:600;margin-bottom:22px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--oro)}
+.h-xl{font-size:clamp(36px,5.6vw,72px);line-height:1.01;font-weight:700}
+.h-lg{font-size:clamp(28px,4vw,48px);line-height:1.07;font-weight:700}
+.h-md{font-size:clamp(22px,2.7vw,33px);line-height:1.14;font-weight:600}
+.lead{font-size:clamp(16px,1.5vw,20px);line-height:1.62;color:#D6D2CE;font-weight:300;max-width:64ch}
+.muted{color:var(--texto-tenue)} .vino-text{color:var(--vino-claro)} .oro-text{color:var(--oro-claro)}
+.mono{font-variant-numeric:tabular-nums} b,strong{font-weight:600;color:#fff}
+
+/* ===== BUTTONS ===== */
+.btn{font-family:'Sora';font-weight:600;font-size:15px;padding:15px 30px;border-radius:40px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:11px;transition:.25s}
+.btn-primary{background:var(--vino);color:#fff}
+.btn-primary:hover{background:var(--vino-claro);transform:translateY(-2px);box-shadow:0 12px 30px rgba(122,31,43,.4)}
+.btn-ghost{background:transparent;color:var(--hueso);border:1px solid var(--linea)}
+.btn-ghost:hover{border-color:var(--vino-claro);background:rgba(122,31,43,.12)}
+.btn-oro{background:linear-gradient(135deg,var(--oro),var(--oro-claro));color:#3a2c08}
+.btn-oro:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(201,162,75,.35)}
+
+/* ===== HERO (p1) ===== */
+#p1{background:radial-gradient(ellipse at 70% 40%,rgba(122,31,43,.16),transparent 60%)}
+#hero-canvas{position:absolute;inset:0;z-index:1}
+#p1 .panel-inner{text-align:left}
+.s1-pulse{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--vino-claro);font-weight:600;margin-bottom:26px;display:flex;align-items:center;gap:12px}
+.s1-pulse .dot{width:9px;height:9px;border-radius:50%;background:var(--vino-claro);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(155,44,58,.6)}70%{box-shadow:0 0 0 14px rgba(155,44,58,0)}100%{box-shadow:0 0 0 0 rgba(155,44,58,0)}}
+
+/* ===== EQUIP (p2) ===== */
+.equip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.equip-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--linea);border-radius:18px;padding:22px 18px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.equip-card:hover{transform:translateY(-6px);border-color:var(--vino-claro);background:rgba(122,31,43,.12)}
+.equip-card.picked{border-color:var(--oro);background:rgba(201,162,75,.10)}
+.equip-ico{width:44px;height:44px;margin-bottom:14px;color:var(--vino-claro);transition:.3s}
+.equip-card.picked .equip-ico{color:var(--oro-claro)}
+.equip-card h4{font-family:'Sora';font-size:16px;font-weight:600;margin-bottom:5px}
+.equip-card p{font-size:12.5px;color:var(--texto-tenue);line-height:1.45}
+.equip-tag{position:absolute;top:12px;right:12px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--oro-claro);opacity:0;transition:.3s;font-weight:700}
+.equip-card.picked .equip-tag{opacity:1}
+.reveal-q{margin-top:28px;padding:26px 30px;border-radius:16px;background:rgba(122,31,43,.14);border-left:3px solid var(--vino-claro);min-height:120px;max-width:880px;opacity:.35;transition:.5s}
+.reveal-q.show{opacity:1;background:rgba(122,31,43,.2)}
+.reveal-q .q{font-family:'Sora';font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.3}
+.reveal-q .sub{margin-top:10px;font-size:15px;color:#E2DEDA;line-height:1.55}
+.reveal-q .ph{color:var(--texto-tenue);font-style:normal}
+
+/* ===== CALC (p3) ===== */
+.calc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:38px;align-items:center}
+.calc-controls label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.03em;color:var(--texto-tenue);margin-bottom:9px;text-transform:uppercase;font-weight:600}
+.calc-controls .val{color:var(--hueso);font-family:'Sora';font-weight:600;font-size:17px;text-transform:none;letter-spacing:0}
+.slider-row{margin-bottom:14px}
+.slider-help{font-size:12.5px;color:var(--texto-tenue);line-height:1.5;margin-bottom:26px;padding-left:2px}
+.slider-help b{color:#D6D2CE;font-weight:500}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:5px;background:rgba(255,255,255,.12);outline:none;cursor:pointer;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--hueso);border:4px solid var(--vino);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--hueso);border:4px solid var(--vino);cursor:pointer}
+.calc-result{background:linear-gradient(160deg,rgba(122,31,43,.2),rgba(30,30,32,.4));border:1px solid rgba(155,44,58,.4);border-radius:22px;padding:36px 32px;text-align:center}
+.calc-result .rlabel{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--texto-tenue);font-weight:600}
+.calc-result .rnum{font-family:'Sora';font-weight:800;font-size:clamp(38px,5.5vw,64px);color:var(--rojo);margin:14px 0 6px;line-height:1}
+.calc-result .rbar{height:8px;border-radius:8px;background:rgba(255,255,255,.10);overflow:hidden}
+.calc-result .rfill{height:100%;background:linear-gradient(to right,var(--vino),var(--rojo));width:0;transition:width .4s}
+.calc-result .rscale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--texto-tenue);margin-top:6px;letter-spacing:.05em}
+.calc-result .rfoot{margin-top:18px;font-size:14px;color:#E2DEDA;line-height:1.55}
+
+/* ===== FLOW (p4) ===== */
+.flow-rail{position:relative;margin-top:42px;padding-top:20px}
+.flow-line{position:absolute;top:42px;left:3%;right:3%;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.flow-line .lfill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--vino),var(--oro));transition:width .5s}
+.flow-pip{position:absolute;top:42px;width:14px;height:14px;border-radius:50%;background:var(--carbon);border:3px solid var(--vino-claro);transform:translate(-50%,-50%);transition:.3s}
+.flow-pip.lit{background:var(--oro);border-color:var(--oro);box-shadow:0 0 14px rgba(201,162,75,.6)}
+.flow-track{display:flex;gap:10px;margin-top:36px;align-items:stretch}
+.flow-step{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--linea);border-radius:16px;padding:18px 14px;cursor:pointer;transition:.3s;min-height:138px;display:flex;flex-direction:column}
+.flow-step:hover{background:rgba(122,31,43,.1);border-color:var(--vino-claro);transform:translateY(-4px)}
+.flow-step.on{background:rgba(122,31,43,.18);border-color:var(--oro)}
+.flow-num{font-family:'Sora';font-size:11px;color:var(--oro-claro);font-weight:700;letter-spacing:.1em}
+.flow-ico{width:32px;height:32px;margin:10px 0 9px;color:var(--vino-claro)}
+.flow-step.on .flow-ico{color:var(--oro-claro)}
+.flow-step h4{font-family:'Sora';font-size:14px;font-weight:600;line-height:1.2;margin-bottom:3px}
+.flow-step .ftiny{font-size:11.5px;color:var(--texto-tenue);line-height:1.35}
+.flow-detail{margin-top:22px;background:rgba(255,255,255,.03);border:1px solid var(--linea);border-radius:16px;padding:26px 30px;min-height:150px}
+.flow-detail h3{font-family:'Sora';font-size:20px;font-weight:600;margin-bottom:6px}
+.flow-detail h3 span{color:var(--oro-claro)}
+.flow-detail .obs{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px;margin-top:14px}
+.flow-detail .obs div{font-size:14px;color:#D6D2CE;line-height:1.5;padding-left:18px;position:relative;opacity:0;transform:translateX(-8px);animation:obsIn .4s forwards}
+.flow-detail .obs div::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--oro)}
+@keyframes obsIn{to{opacity:1;transform:none}}
+.flow-detail .obs div:nth-child(2){animation-delay:.06s}
+.flow-detail .obs div:nth-child(3){animation-delay:.12s}
+.flow-detail .obs div:nth-child(4){animation-delay:.18s}
+
+/* ===== XRAY (p5) ===== */
+.xray-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-top:18px}
+.xray-toggle{display:flex;align-items:center;gap:16px}
+.switch{position:relative;width:70px;height:36px;border-radius:36px;background:rgba(255,255,255,.12);cursor:pointer;transition:.3s;flex:none}
+.switch.on{background:var(--vino)}
+.switch .knob{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.3s}
+.switch.on .knob{left:38px}
+.switch-label{font-family:'Sora';font-weight:600;font-size:14px}
+.xray-stage{margin-top:26px;border-radius:22px;overflow:hidden;border:1px solid var(--linea);position:relative;background:#0f0f11}
+.xray-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.xray-kpi{background:rgba(232,99,111,.08);border:1px solid rgba(232,99,111,.28);border-radius:14px;padding:16px 18px;opacity:0;transform:translateY(12px);transition:.5s}
+.xray-kpi.show{opacity:1;transform:none}
+.xray-kpi .kn{font-family:'Sora';font-weight:700;font-size:24px;color:var(--rojo)}
+.xray-kpi .kl{font-size:12px;color:#D6D2CE;line-height:1.4;margin-top:4px}
+
+/* ===== TWIN (p6) ===== */
+.twin-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:46px;margin-top:34px;align-items:center}
+.growth-card{background:rgba(255,255,255,.03);border:1px solid var(--linea);border-radius:20px;padding:28px}
+.cert-badge{display:inline-flex;align-items:center;gap:9px;background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.4);color:var(--oro-claro);padding:8px 16px;border-radius:30px;font-size:12px;font-weight:600;margin-bottom:18px}
+
+/* ===== FLIP (p7) ===== */
+.flip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.flip{perspective:1200px;height:196px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.flip.flipped .flip-in{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--linea)}
+.flip-front{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.flip-back{background:linear-gradient(160deg,rgba(122,31,43,.24),rgba(92,20,30,.32));transform:rotateY(180deg);border-color:var(--vino-claro)}
+.flip-front .fnum{font-family:'Sora';font-size:13px;color:var(--oro-claro);font-weight:700}
+.flip-front h4{font-family:'Sora';font-size:18px;font-weight:600;line-height:1.2}
+.flip-front .hint{font-size:11.5px;color:var(--texto-tenue);display:flex;align-items:center;gap:6px}
+.flip-back .bt{font-family:'Sora';font-weight:600;font-size:15px;color:var(--oro-claro);margin-bottom:8px}
+.flip-back p{font-size:14px;line-height:1.55;color:#EDE9E4}
+
+/* ===== ZERO (p8) ===== */
+#p8{background:radial-gradient(ellipse at 50% 30%,rgba(201,162,75,.1),transparent 60%)}
+.zero-wrap{text-align:center;max-width:900px;margin:0 auto}
+.zero-badge{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(201,162,75,.18),rgba(201,162,75,.06));border:1px solid rgba(201,162,75,.45);color:var(--oro-claro);padding:10px 22px;border-radius:40px;font-family:'Sora';font-weight:600;font-size:14px;margin-bottom:28px}
+.own-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.own-card{background:rgba(255,255,255,.03);border:1px solid var(--linea);border-radius:16px;padding:24px 20px;text-align:left}
+.own-card .oico{width:30px;height:30px;margin-bottom:12px;color:var(--oro-claro)}
+.own-card h4{font-family:'Sora';font-size:16px;font-weight:600;margin-bottom:8px}
+.own-card p{font-size:13.5px;color:var(--texto-tenue);line-height:1.5}
+
+/* ===== ROI / COSTOS (nuevas secciones) ===== */
+.note-ill{font-size:10.5px;color:var(--texto-tenue);opacity:.7;margin-top:8px;line-height:1.4;font-style:italic}
+/* costo de NO hacerlo */
+.lose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.lose-card{background:linear-gradient(160deg,rgba(232,99,111,.1),rgba(30,30,32,.3));border:1px solid rgba(232,99,111,.3);border-radius:18px;padding:26px 22px}
+.lose-card .ln{font-family:'Sora';font-weight:800;font-size:clamp(26px,3vw,38px);color:var(--rojo)}
+.lose-card .lt{font-size:14px;color:#E2DEDA;line-height:1.5;margin-top:8px}
+/* inversión / precio */
+.price-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px;align-items:center}
+.price-box{background:linear-gradient(160deg,rgba(201,162,75,.12),rgba(30,30,32,.4));border:1px solid rgba(201,162,75,.4);border-radius:24px;padding:40px 34px;text-align:center}
+.price-box .pl{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--texto-tenue);font-weight:600}
+.price-box .pn{font-family:'Sora';font-weight:800;font-size:clamp(38px,5.5vw,60px);color:var(--oro-claro);margin:12px 0 2px;line-height:1}
+.price-box .piva{font-size:14px;color:var(--texto-tenue)}
+.recover-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(74,208,125,.12);border:1px solid rgba(74,208,125,.4);color:#7fe0a3;padding:9px 18px;border-radius:30px;font-size:13px;font-weight:600;margin-top:22px}
+.price-points{display:flex;flex-direction:column;gap:16px}
+.price-point{display:flex;gap:14px;align-items:flex-start}
+.price-point .pi{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(201,162,75,.14);display:flex;align-items:center;justify-content:center;color:var(--oro-claro)}
+.price-point h4{font-family:'Sora';font-size:16px;font-weight:600;margin-bottom:3px}
+.price-point p{font-size:13.5px;color:var(--texto-tenue);line-height:1.5}
+/* calculadora ROI */
+.roi-wrap{display:grid;grid-template-columns:1fr 1fr;gap:46px;margin-top:36px;align-items:center}
+.roi-controls .roi-row{margin-bottom:26px}
+.roi-controls label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--texto-tenue);margin-bottom:9px;text-transform:uppercase;font-weight:600;letter-spacing:.02em}
+.roi-controls .rv{color:var(--hueso);font-family:'Sora';font-weight:600;font-size:16px;text-transform:none}
+.roi-help{font-size:12px;color:var(--texto-tenue);line-height:1.5;margin-top:7px}
+.roi-result{background:linear-gradient(160deg,rgba(74,208,125,.12),rgba(30,30,32,.4));border:1px solid rgba(74,208,125,.35);border-radius:22px;padding:34px 30px;text-align:center}
+.roi-result .rl{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-tenue);font-weight:600}
+.roi-result .rbig{font-family:'Sora';font-weight:800;font-size:clamp(34px,5vw,56px);color:#7fe0a3;margin:10px 0;line-height:1}
+.roi-result .rsub{font-size:14px;color:#E2DEDA;line-height:1.55;margin-top:10px}
+.roi-result .rline{height:1px;background:var(--linea);margin:20px 0}
+.roi-result .rmini{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.roi-result .rmini span:last-child{font-family:'Sora';font-weight:600}
+/* comparación */
+.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:36px}
+.vs-col{border-radius:20px;padding:30px 26px;border:1px solid var(--linea)}
+.vs-col.bad{background:linear-gradient(160deg,rgba(232,99,111,.08),rgba(30,30,32,.3));border-color:rgba(232,99,111,.25)}
+.vs-col.good{background:linear-gradient(160deg,rgba(74,208,125,.1),rgba(30,30,32,.3));border-color:rgba(74,208,125,.35)}
+.vs-col h3{font-family:'Sora';font-size:19px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.vs-col.bad h3{color:var(--rojo)} .vs-col.good h3{color:#7fe0a3}
+.vs-col ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+.vs-col li{font-size:14px;color:#D6D2CE;line-height:1.5;padding-left:26px;position:relative}
+.vs-col.bad li::before{content:"✕";position:absolute;left:0;color:var(--rojo);font-weight:700}
+.vs-col.good li::before{content:"✓";position:absolute;left:0;color:#7fe0a3;font-weight:700}
+/* por qué sí */
+.why-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:34px}
+.why-card{background:rgba(255,255,255,.03);border:1px solid var(--linea);border-radius:16px;padding:24px;display:flex;gap:16px;align-items:flex-start}
+.why-card .wi{width:40px;height:40px;flex:none;border-radius:11px;background:rgba(201,162,75,.13);display:flex;align-items:center;justify-content:center;color:var(--oro-claro)}
+.why-card h4{font-family:'Sora';font-size:16px;font-weight:600;margin-bottom:5px}
+.why-card p{font-size:13.5px;color:var(--texto-tenue);line-height:1.5}
+
+/* ===== CHAT (p9) ===== */
+.chat-shell{display:grid;grid-template-columns:.82fr 1.18fr;gap:38px;margin-top:28px;align-items:stretch}
+.suggest{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.suggest button{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--linea);color:#D6D2CE;padding:13px 18px;border-radius:12px;cursor:pointer;font-size:14px;transition:.25s;font-family:'Inter'}
+.suggest button:hover{border-color:var(--vino-claro);background:rgba(122,31,43,.12);color:#fff}
+.chat-box{display:flex;flex-direction:column;background:rgba(0,0,0,.25);border:1px solid var(--linea);border-radius:20px;overflow:hidden;height:460px}
+.chat-head{padding:15px 22px;border-bottom:1px solid var(--linea);display:flex;align-items:center;gap:11px;background:rgba(122,31,43,.14)}
+.chat-head .ai-dot{width:9px;height:9px;border-radius:50%;background:var(--verde);box-shadow:0 0 10px var(--verde)}
+.chat-head .ttl{font-family:'Sora';font-weight:600;font-size:15px}
+.chat-head .sub{font-size:11px;color:var(--texto-tenue)}
+.chat-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:13px}
+.msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:14.5px;line-height:1.55;white-space:pre-wrap}
+.msg.bot{background:rgba(255,255,255,.06);border:1px solid var(--linea);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--vino);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.bot strong{color:var(--oro-claro)}
+.chat-typing{align-self:flex-start;display:flex;gap:5px;padding:14px 18px}
+.chat-typing span{width:7px;height:7px;border-radius:50%;background:var(--texto-tenue);animation:blink 1.2s infinite}
+.chat-typing span:nth-child(2){animation-delay:.2s}.chat-typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.chat-input{display:flex;gap:10px;padding:15px;border-top:1px solid var(--linea)}
+.chat-input input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--linea);border-radius:12px;padding:13px 16px;color:#fff;font-size:14px;font-family:'Inter';outline:none}
+.chat-input input:focus{border-color:var(--vino-claro)}
+.chat-input button{background:var(--vino);border:none;color:#fff;width:48px;border-radius:12px;cursor:pointer;font-size:18px;transition:.25s}
+.chat-input button:hover{background:var(--vino-claro)}
+.chat-note{font-size:11.5px;color:var(--texto-tenue);margin-top:12px;line-height:1.5}
+
+/* ===== CONTACT (p10) ===== */
+#p10{background:radial-gradient(ellipse at 50% 60%,rgba(122,31,43,.14),transparent 60%)}
+.contact-wrap{text-align:center;max-width:820px;margin:0 auto}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0 28px}
+.person{background:rgba(255,255,255,.03);border:1px solid var(--linea);border-radius:18px;padding:26px}
+.person .pn{font-family:'Sora';font-size:21px;font-weight:600}
+.person .pr{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--oro-claro);margin-top:6px;font-weight:600}
+.contact-lines{display:flex;flex-direction:column;gap:8px;font-size:15px;color:#D6D2CE}
+.contact-lines a{color:#D6D2CE;text-decoration:none;transition:.2s}
+.contact-lines a:hover{color:var(--oro-claro)}
+
+.logo-svg{height:30px;width:auto;display:block}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+#scroller{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+
+@media(max-width:880px){
+  .equip-grid{grid-template-columns:1fr 1fr}
+  .calc-wrap,.twin-grid,.chat-shell{grid-template-columns:1fr;gap:26px}
+  .flip-grid,.own-row,.people{grid-template-columns:1fr}
+  .flow-track{flex-wrap:wrap}.flow-step{min-width:30%}
+  .flow-detail .obs,.xray-kpis{grid-template-columns:1fr 1fr}
+  .lose-grid,.price-wrap,.roi-wrap,.vs-grid,.why-grid{grid-template-columns:1fr;gap:20px}
+  .panel{padding:84px 7vw 80px}
+  .flow-line,.flow-pip{display:none}
+}
+@media(prefers-reduced-motion:reduce){.r{opacity:1!important;transform:none!important}*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<div id="scroll-prog"></div>
+<div id="topbar"><div class="brand" id="logo-slot"></div></div>
+<nav class="rail" id="rail"></nav>
+
+<div id="scroller">
+
+  <!-- P1 HERO -->
+  <section class="panel" id="p1" data-label="Inicio">
+    <canvas id="hero-canvas"></canvas>
+    <div class="panel-inner">
+      <div class="s1-pulse r"><span class="dot"></span> Levantamiento y Análisis Intralogístico</div>
+      <h1 class="h-xl r d1">Tu almacén te está<br><span class="vino-text">hablando.</span><br>¿Lo estás escuchando?</h1>
+      <p class="lead r d2" style="margin-top:24px">Antes de comprar un solo equipo, vale la pena entender lo que la operación de panificación dice todos los días. El <b>LAI</b> es esa escucha — viviendo el CEDIS de Tecámac de adentro hacia afuera.</p>
+      <div class="r d3" style="margin-top:36px;display:flex;gap:14px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="scrollToP(1)">Entrar a la operación ↓</button>
+        <button class="btn btn-ghost" onclick="scrollToP(13)">Hablar con el asistente</button>
+      </div>
+    </div>
+    <div class="cue"><div class="mouse"></div>Desliza</div>
+  </section>
+
+  <!-- P2 ESPEJISMO -->
+  <section class="panel" id="p2" data-label="El espejismo">
+    <div class="panel-inner">
+      <div class="kicker r">El espejismo del sector</div>
+      <h2 class="h-lg r d1">8 de cada 10 proyectos de<br>automatización empiezan<br>eligiendo el equipo.<br><span class="vino-text">Ahí está el primer error.</span></h2>
+      <p class="lead r d2" style="margin-top:18px">Ir directo al equipo es la reacción natural en toda la industria. Elige el que parecería resolver una operación como esta hoy.</p>
+      <div class="equip-grid r d3" id="equip-grid"></div>
+      <div class="reveal-q r d4" id="equip-reveal">
+        <div class="q" id="equip-q"><span class="ph">Selecciona un equipo arriba para ver qué punto ciego deja al descubierto.</span></div>
+        <div class="sub" id="equip-sub"></div>
+      </div>
+      <p class="r d5 muted" style="font-size:11px;margin-top:14px;opacity:.6">Proporción ilustrativa del comportamiento del sector.</p>
+    </div>
+  </section>
+
+  <!-- P3 CALC -->
+  <section class="panel" id="p3" data-label="Costo de adivinar">
+    <div class="panel-inner">
+      <div class="kicker r">El costo de adivinar</div>
+      <h2 class="h-lg r d1">Decidir sin datos<br>tiene un precio.</h2>
+      <p class="lead r d2" style="margin-top:16px">Estas dos barras son <b>independientes</b> — mueve cada una y observa cómo cambia el capital en riesgo.</p>
+      <div class="calc-wrap r d3">
+        <div class="calc-controls">
+          <div class="slider-row">
+            <label>Inversión estimada en equipo <span class="val" id="invVal">$ 8,000,000</span></label>
+            <input type="range" id="invSlider" min="1500000" max="25000000" step="500000" value="8000000">
+          </div>
+          <div class="slider-help"><b>Qué mide:</b> cuánto se pondría en automatización (sorters, AGV, racks, software). Ej.: un proyecto medio de un CEDIS de panificación.</div>
+          <div class="slider-row">
+            <label>Error de dimensionamiento <span class="val" id="errVal">35%</span></label>
+            <input type="range" id="errSlider" min="5" max="60" step="1" value="35">
+          </div>
+          <div class="slider-help"><b>Qué mide:</b> el % de la inversión que se desperdicia al decidir sin diagnóstico — capacidad de sobra, equipo subutilizado o que no ataca el cuello real. En proyectos sin un LAI previo suele caer entre <b>30% y 40%</b>.</div>
+        </div>
+        <div class="calc-result">
+          <div class="rlabel">Capital en riesgo</div>
+          <div class="rnum mono" id="riskNum">$ 2,800,000</div>
+          <div class="rbar"><div class="rfill" id="riskFill"></div></div>
+          <div class="rscale"><span>Bajo</span><span>Alto</span></div>
+          <div class="rfoot">Inversión × error = lo que se evapora. Un <b>LAI</b> existe justamente para llevar ese porcentaje cerca de cero.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P4 FLOW -->
+  <section class="panel" id="p4" data-label="Qué es un LAI">
+    <div class="panel-inner">
+      <div class="kicker r">Qué es un LAI</div>
+      <h2 class="h-lg r d1">Vivimos tu operación,<br>de la harina al embarque.</h2>
+      <p class="lead r d2" style="margin-top:16px">Mapeamos todo el flujo del CEDIS — cada etapa, sus datos y lo que se esconde en ella. La línea avanza sola; toca cualquier etapa para ver el detalle.</p>
+      <div class="flow-rail r d3">
+        <div class="flow-line"><div class="lfill" id="lfill"></div></div>
+        <div id="flow-pips"></div>
+        <div class="flow-track" id="flow-track"></div>
+      </div>
+      <div class="flow-detail r d4" id="flow-detail"></div>
+    </div>
+  </section>
+
+  <!-- P5 XRAY -->
+  <section class="panel" id="p5" data-label="Radiografía">
+    <div class="panel-inner">
+      <div class="kicker r">Radiografía de la operación</div>
+      <div class="xray-head">
+        <h2 class="h-lg r d1" style="max-width:14ch">Lo que se ve…<br>y lo que <span class="vino-text">realmente</span> pasa.</h2>
+        <div class="xray-toggle r d2">
+          <span class="switch-label muted">Lo que se ve</span>
+          <div class="switch" id="xraySwitch"><div class="knob"></div></div>
+          <span class="switch-label oro-text">La radiografía</span>
+        </div>
+      </div>
+      <div class="xray-stage r d3" id="xray-stage"></div>
+      <div class="xray-kpis" id="xray-kpis"></div>
+    </div>
+  </section>
+
+  <!-- P6 TWIN -->
+  <section class="panel" id="p6" data-label="Proyección 5 años">
+    <div class="panel-inner">
+      <div class="kicker r">Vanguardia · Modelado y proyección</div>
+      <h2 class="h-lg r d1">No solo decimos qué pasa hoy.<br>Modelamos tu 2031.</h2>
+      <div class="twin-grid">
+        <div>
+          <div class="cert-badge r d2">◆ Compatible con tu inocuidad FSSC 22000 / SGIA</div>
+          <p class="lead r d2">Con modelado de datos y simulación de escenarios proyectamos la operación a <b>5 años</b>: cuánto se puede crecer en charolas por turno, qué flujos lo permiten y en qué secuencia conviene invertir.</p>
+          <p class="lead r d3" style="margin-top:16px">Automatizar sin este análisis pone en riesgo la <b>trazabilidad y la certificación</b>. El LAI asegura que cada equipo respete la cadena de inocuidad del pan.</p>
+        </div>
+        <div class="growth-card r d3">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div class="muted" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600">Capacidad proyectada</div>
+            <button id="growthReplay" style="background:rgba(201,162,75,.14);border:1px solid rgba(201,162,75,.4);color:var(--oro-claro);font-family:'Sora';font-size:12px;font-weight:600;padding:6px 14px;border-radius:30px;cursor:pointer;transition:.25s">▶ Ver crecimiento</button>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">
+            <span id="growthPct" class="mono" style="font-family:'Sora';font-weight:800;font-size:clamp(30px,4vw,44px);color:var(--oro-claro)">+0%</span>
+            <span class="muted" style="font-size:13px">capacidad proyectada a 5 años*</span>
+          </div>
+          <canvas id="growthChart" height="200" style="width:100%;display:block"></canvas>
+          <div id="growthYears" style="display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px" class="muted"></div>
+          <div class="muted" style="font-size:10.5px;margin-top:10px;line-height:1.4">*Cifra ilustrativa. El crecimiento real de tu operación se define con los datos de tu LAI.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P7 FLIP -->
+  <section class="panel" id="p7" data-label="El entregable">
+    <div class="panel-inner">
+      <div class="kicker r">El entregable real</div>
+      <h2 class="h-lg r d1">Esto no es papel.<br>Es la radiografía de tu almacén.</h2>
+      <p class="lead r d2" style="margin-top:16px">Al terminar el LAI tienes el examen completo de la operación: <b>qué pedir, cuánto cuesta y cuánto puedes crecer.</b> Toca cada pieza.</p>
+      <div class="flip-grid r d3" id="flip-grid"></div>
+    </div>
+  </section>
+
+  <!-- P8 ZERO -->
+  <section class="panel" id="p8" data-label="Cero riesgo">
+    <div class="panel-inner zero-wrap">
+      <div class="zero-badge r">◆ Cero riesgo para Industrias Blé</div>
+      <h2 class="h-lg r d1">El LAI es tuyo.<br>Pase lo que pase.</h2>
+      <p class="lead r d2" style="margin:20px auto 0">El resultado del LAI es <b>tu propiedad</b>. Aunque decidas no implementar con Invenova, te llevas el diagnóstico completo del almacén — y podrías ejecutarlo con quien elijas. <span class="oro-text" style="font-weight:600">No pierdes nada.</span></p>
+      <div class="own-row r d3" id="own-row"></div>
+      <div class="r d4" style="margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-oro" onclick="scrollToP(13)">Resolver mis dudas con el asistente ↓</button>
+        <button class="btn btn-ghost" onclick="scrollToP(14)">Ver datos de contacto</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- P8B: COSTO DE NO HACERLO -->
+  <section class="panel" id="p8b" data-label="El costo de no hacerlo">
+    <div class="panel-inner">
+      <div class="kicker r">El verdadero gasto</div>
+      <h2 class="h-lg r d1">El costo de <span class="vino-text">no</span> hacer el LAI.</h2>
+      <p class="lead r d2" style="margin-top:16px">Lo caro no es diagnosticar. Lo caro es invertir en automatización sobre suposiciones. Esto es lo que está en juego al decidir a ciegas:</p>
+      <div class="lose-grid r d3">
+        <div class="lose-card"><div class="ln">30–40%</div><div class="lt">de una inversión en equipo puede desperdiciarse cuando se dimensiona sin diagnóstico.</div></div>
+        <div class="lose-card"><div class="ln">Meses</div><div class="lt">de retraso si el equipo comprado no resuelve el cuello de botella real y hay que corregir.</div></div>
+        <div class="lose-card"><div class="ln">Riesgo</div><div class="lt">a la certificación de inocuidad si la solución no respeta la trazabilidad del pan.</div></div>
+      </div>
+      <p class="note-ill r d4">Rangos de referencia del sector intralogístico. El impacto real en tu operación se cuantifica con el LAI.</p>
+    </div>
+  </section>
+
+  <!-- P8C: LA INVERSIÓN (PRECIO) -->
+  <section class="panel" id="p8c" data-label="La inversión">
+    <div class="panel-inner">
+      <div class="kicker r">La inversión</div>
+      <h2 class="h-lg r d1">Una fracción de lo<br>que protege.</h2>
+      <div class="price-wrap">
+        <div class="price-box r d2">
+          <div class="pl">Análisis Intralogístico (LAI)</div>
+          <div class="pn">$287,500</div>
+          <div class="piva">MXN + IVA · proyecto completo</div>
+          <div class="recover-badge">♻️ Recuperable si implementas con Invenova</div>
+        </div>
+        <div class="price-points r d3">
+          <div class="price-point">
+            <div class="pi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <div><h4>Precio cerrado</h4><p>Un solo monto por el análisis completo del CEDIS, de 10 a 12 semanas. Sin sorpresas.</p></div>
+          </div>
+          <div class="price-point">
+            <div class="pi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-6.2-8.5"/><path d="M21 4v5h-5"/></svg></div>
+            <div><h4>Tu inversión trabaja</h4><p>Si eliges a Invenova para implementar, el monto del LAI se acredita a tu favor en el proyecto.</p></div>
+          </div>
+          <div class="price-point">
+            <div class="pi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .8-4.5 4.2L18 19l-6-3-6 3 1.5-6L3 8.8 9 8z"/></svg></div>
+            <div><h4>Es tuyo, pase lo que pase</h4><p>El diagnóstico queda en tus manos aunque no implementes con nosotros. Cero riesgo.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P8D: CALCULADORA ROI -->
+  <section class="panel" id="p8d" data-label="Calculadora de ROI">
+    <div class="panel-inner">
+      <div class="kicker r">Calculadora de retorno</div>
+      <h2 class="h-lg r d1">Pon tus números.<br>Mira el retorno.</h2>
+      <p class="lead r d2" style="margin-top:16px">Ajusta tu inversión estimada en automatización y la mejora que esperas lograr. El LAI cuesta <b>$287,500</b> — compáralo con lo que está en juego.</p>
+      <div class="roi-wrap r d3">
+        <div class="roi-controls">
+          <div class="roi-row">
+            <label>Inversión que planeas en automatización <span class="rv" id="roiInv">$ 8,000,000</span></label>
+            <input type="range" id="roiInvSlider" min="2000000" max="30000000" step="500000" value="8000000">
+            <div class="roi-help">El capital que pondrías en equipo, software y robótica.</div>
+          </div>
+          <div class="roi-row">
+            <label>Mejora de eficiencia esperada <span class="rv" id="roiEff">12%</span></label>
+            <input type="range" id="roiEffSlider" min="3" max="30" step="1" value="12">
+            <div class="roi-help">Ahorro anual estimado al optimizar tu operación con la solución correcta.</div>
+          </div>
+        </div>
+        <div class="roi-result">
+          <div class="rl">Ahorro anual potencial</div>
+          <div class="rbig mono" id="roiSave">$ 960,000</div>
+          <div class="rmini"><span>Costo del LAI</span><span class="oro-text">$ 287,500</span></div>
+          <div class="rmini"><span>Se paga solo en</span><span id="roiPayback">3.6 meses</span></div>
+          <div class="rline"></div>
+          <div class="rsub">El LAI representa una <b id="roiPct">3%</b> de tu inversión en equipo — pero es lo que asegura que el otro <b id="roiPctInv">97%</b> se invierta bien.</div>
+        </div>
+      </div>
+      <p class="note-ill r d4">Cálculo ilustrativo con los valores que tú defines. El ahorro real de tu operación se determina con el LAI. El precio del LAI ($287,500 + IVA) proviene de la cotización vigente.</p>
+    </div>
+  </section>
+
+  <!-- P8E: LAI VS A CIEGAS -->
+  <section class="panel" id="p8e" data-label="LAI vs. a ciegas">
+    <div class="panel-inner">
+      <div class="kicker r">Dos caminos</div>
+      <h2 class="h-lg r d1">Con LAI, o a ciegas.</h2>
+      <div class="vs-grid">
+        <div class="vs-col bad r d2">
+          <h3>✕ Comprar sin LAI</h3>
+          <ul>
+            <li>Equipo elegido por intuición, no por datos</li>
+            <li>Riesgo de sobre-invertir o quedar corto</li>
+            <li>Posibles cuellos de botella sin resolver</li>
+            <li>La inocuidad y trazabilidad quedan al azar</li>
+            <li>Sin ruta clara de crecimiento a 5 años</li>
+          </ul>
+        </div>
+        <div class="vs-col good r d3">
+          <h3>✓ Empezar por el LAI</h3>
+          <ul>
+            <li>Cada equipo justificado con la operación real</li>
+            <li>Inversión dimensionada al tamaño correcto</li>
+            <li>Cuellos de botella identificados y atacados</li>
+            <li>Soluciones que respetan tu FSSC 22000</li>
+            <li>Plan de crecimiento a 5 años con su secuencia</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P8F: POR QUÉ SÍ INVERTIR -->
+  <section class="panel" id="p8f" data-label="Por qué sí invertir">
+    <div class="panel-inner">
+      <div class="kicker r">La decisión inteligente</div>
+      <h2 class="h-lg r d1">Por qué sí invertir<br>en el LAI.</h2>
+      <div class="why-grid" id="why-grid"></div>
+    </div>
+  </section>
+
+  <!-- P9 CHAT -->
+  <section class="panel" id="p9" data-label="Asistente en vivo">
+    <div class="panel-inner">
+      <div class="kicker r">Asistente LAI · en vivo</div>
+      <h2 class="h-md r d1">Pregúntale lo que quieras sobre el LAI.</h2>
+      <div class="chat-shell">
+        <div class="r d2">
+          <p class="lead" style="font-size:16px">Respuestas inmediatas sobre alcance, tiempos, qué se necesita de Blé y por qué conviene empezar por aquí.</p>
+          <div class="suggest" id="suggest"></div>
+          <p class="chat-note" id="chatNote"></p>
+        </div>
+        <div class="chat-box r d3">
+          <div class="chat-head"><span class="ai-dot"></span><div><div class="ttl">Asistente LAI de Invenova</div><div class="sub">Especializado en tu operación de panificación</div></div></div>
+          <div class="chat-log" id="chatLog"></div>
+          <div class="chat-input"><input id="chatInput" type="text" placeholder="Escribe tu pregunta…" autocomplete="off"><button id="chatSend">➤</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P10 CONTACT -->
+  <section class="panel" id="p10" data-label="Contacto">
+    <div class="panel-inner contact-wrap">
+      <div id="logo-final" class="r" style="display:flex;justify-content:center;margin-bottom:6px"></div>
+      <div class="kicker r d1" style="justify-content:center">Confíe en los expertos</div>
+      <h2 class="h-lg r d1">Comencemos por entender.<br>Después, invertir bien.</h2>
+      <div class="people r d2">
+        <div class="person"><div class="pn">Jaime A. Gómez</div><div class="pr">Comercial</div></div>
+        <div class="person"><div class="pn">Pedro Carreras Q.</div><div class="pr">Director</div></div>
+      </div>
+      <div class="contact-lines r d3">
+        <div><a href="mailto:comercial@invenova.com.mx">comercial@invenova.com.mx</a> · <a href="mailto:info@invenova.com.mx">info@invenova.com.mx</a></div>
+        <div><a href="https://www.invenova.mx" target="_blank">www.invenova.mx</a> · +52 (55) 5534 2410</div>
+        <div class="muted" style="font-size:13px;margin-top:4px">Invenova S.A. de C.V. — Diseño y automatización de centros de distribución</div>
+      </div>
+      <div class="r d4" style="margin-top:32px"><button class="btn btn-primary" onclick="scrollToP(0)">Volver al inicio ↑</button></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   LAI · Industrias Blé — Invenova  |  app2.js  (scroll edition)
+   ============================================================ */
+
+/* ---------- LOGO ---------- */
+function invenovaLogo(scale){
+  const h=scale||30;
+  return `
+  <svg class="logo-svg" style="height:${h}px" viewBox="0 0 172 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Invenova">
+    <text x="0" y="33" font-family="Sora, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5">
+      <tspan fill="#9B2C3A">INVE</tspan><tspan fill="#F6F4F0">NOV</tspan>
+    </text>
+    <g transform="translate(132,5)">
+      <path d="M16 0 L32 36 L23 36 L16 19 L9 36 L0 36 Z" fill="#9B2C3A"/>
+      <path d="M16 0 L32 36 L24 36 L16 14 Z" fill="#1E1E20"/>
+      <path d="M10.5 27 L21.5 27 L19 21 L13 21 Z" fill="#F6F4F0"/>
+    </g>
+    <text x="166" y="13" font-family="Inter" font-size="8" fill="#A8A6A8">®</text>
+  </svg>`;
+}
+document.getElementById('logo-slot').innerHTML=invenovaLogo(28);
+document.getElementById('logo-final').innerHTML=invenovaLogo(46);
+
+/* ---------- SCROLL / PANELS / RAIL ---------- */
+const scroller=document.getElementById('scroller');
+const panels=[...document.querySelectorAll('.panel')];
+const rail=document.getElementById('rail');
+panels.forEach((p,i)=>{
+  const a=document.createElement('a');
+  a.dataset.l=p.dataset.label; a.onclick=()=>scrollToP(i);
+  rail.appendChild(a);
+});
+const rdots=[...rail.children];
+function scrollToP(i){panels[i].scrollIntoView({behavior:'smooth'});}
+
+const io=new IntersectionObserver((ents)=>{
+  ents.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('seen');
+      const i=panels.indexOf(e.target);
+      rdots.forEach((d,j)=>d.classList.toggle('on',j===i));
+      if(e.target.id==='p4') startFlow();
+      if(e.target.id==='p6') initGrowth();
+    }else{
+      if(e.target.id==='p4') stopFlow();
+    }
+  });
+},{root:scroller,threshold:.45});
+panels.forEach(p=>io.observe(p));
+
+/* progress bar */
+const prog=document.getElementById('scroll-prog');
+scroller.addEventListener('scroll',()=>{
+  const max=scroller.scrollHeight-scroller.clientHeight;
+  prog.style.width=(scroller.scrollTop/max*100)+'%';
+});
+// keyboard
+addEventListener('keydown',e=>{
+  const cur=panels.findIndex(p=>p.classList.contains('seen')&&isInView(p));
+  if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();scrollToP(Math.min(cur+1,panels.length-1));}
+  if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();scrollToP(Math.max(cur-1,0));}
+});
+function isInView(p){const r=p.getBoundingClientRect();return r.top<innerHeight*.5&&r.bottom>innerHeight*.5;}
+
+/* ============================================================
+   P1 — hero canvas: flujo de "mercancía" (nodos + cajas)
+   ============================================================ */
+(function(){
+  const c=document.getElementById('hero-canvas'),x=c.getContext('2d');
+  let W,H,nodes=[],boxes=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  size();addEventListener('resize',size);
+  for(let i=0;i<54;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:Math.random()*.5+.12,vy:(Math.random()-.5)*.22,r:Math.random()*2+1});
+  for(let i=0;i<7;i++)boxes.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*16+12,vx:Math.random()*.7+.4,rot:Math.random()*6});
+  function loop(){
+    x.clearRect(0,0,W,H);
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];a.x+=a.vx;a.y+=a.vy;
+      if(a.x>W+20)a.x=-20;if(a.y<0)a.y=H;if(a.y>H)a.y=0;
+      for(let j=i+1;j<nodes.length;j++){
+        const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);
+        if(dist<130){x.strokeStyle=`rgba(155,44,58,${(1-dist/130)*.3})`;x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
+      }
+      x.fillStyle='rgba(201,162,75,.5)';x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill();
+    }
+    // drifting boxes (mercancía)
+    boxes.forEach(bx=>{
+      bx.x+=bx.vx;bx.rot+=.003;if(bx.x>W+40)bx.x=-40;
+      x.save();x.translate(bx.x,bx.y);x.rotate(bx.rot);
+      x.strokeStyle='rgba(155,44,58,.22)';x.lineWidth=1.5;
+      x.strokeRect(-bx.s/2,-bx.s/2,bx.s,bx.s);
+      x.beginPath();x.moveTo(-bx.s/2,0);x.lineTo(bx.s/2,0);x.moveTo(0,-bx.s/2);x.lineTo(0,bx.s/2);x.stroke();
+      x.restore();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ============================================================
+   P2 — equipos con respuesta ÚNICA cada uno
+   ============================================================ */
+const equipos=[
+  {n:'Clasificador / Sorter',d:'Separa producto a alta velocidad',ico:'sorter',
+   q:'Un sorter acelera la clasificación… ¿pero ahí está el cuello?',
+   sub:'En panificación, muchas veces el freno no es clasificar, sino que el producto terminado se acumula esperando empaque. Un sorter sobre un cuello que está más arriba solo mueve el problema de lugar.'},
+  {n:'AGV / AMR',d:'Robots que mueven material sin operador',ico:'agv',
+   q:'Un AGV elimina traslados manuales… ¿sobre qué ruta?',
+   sub:'Si no se han medido los flujos reales (cuántos viajes, con qué carga, en qué horario), se automatiza una ruta que quizá ni siquiera es la que más cuesta. Primero se mide, luego se robotiza.'},
+  {n:'WMS / WCS',d:'Software para controlar el almacén',ico:'wms',
+   q:'Un WMS ordena el almacén… ¿sobre qué procesos?',
+   sub:'Un WMS digitaliza los procesos que ya existen. Si esos procesos tienen retrabajos o PEPS mal ejecutado, el software los vuelve más rápidos… pero igual de imperfectos. El LAI corrige antes de digitalizar.'},
+  {n:'Racks / Almacenaje',d:'Más posiciones en el mismo espacio',ico:'rack',
+   q:'Más racks dan más posiciones… ¿pero faltan posiciones?',
+   sub:'A veces el problema no es falta de espacio, sino baja rotación y merma de insumos. Llenar el almacén de racks puede esconder el verdadero costo en lugar de resolverlo.'},
+];
+function eIco(t){const m={
+  sorter:'<path d="M4 8h28M4 16h28M4 24h28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="8" r="3" fill="currentColor"/><circle cx="12" cy="16" r="3" fill="currentColor"/><circle cx="28" cy="24" r="3" fill="currentColor"/>',
+  agv:'<rect x="5" y="14" width="26" height="13" rx="2.5" stroke="currentColor" stroke-width="2.4"/><circle cx="11" cy="30" r="2.6" fill="currentColor"/><circle cx="25" cy="30" r="2.6" fill="currentColor"/><path d="M13 14V8h10v6" stroke="currentColor" stroke-width="2.4"/>',
+  wms:'<rect x="5" y="6" width="26" height="20" rx="2.5" stroke="currentColor" stroke-width="2.4"/><path d="M5 12h26M11 31h14M18 26v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  rack:'<rect x="5" y="6" width="26" height="26" stroke="currentColor" stroke-width="2.4"/><path d="M5 15h26M5 23h26M18 6v26" stroke="currentColor" stroke-width="2.2"/>'
+};return `<svg class="equip-ico" viewBox="0 0 36 36" fill="none">${m[t]}</svg>`;}
+const eg=document.getElementById('equip-grid');
+equipos.forEach((e,i)=>{
+  const d=document.createElement('div');d.className='equip-card';
+  d.innerHTML=`<div class="equip-tag">Tu elección</div>${eIco(e.ico)}<h4>${e.n}</h4><p>${e.d}</p>`;
+  d.onclick=()=>{
+    document.querySelectorAll('.equip-card').forEach(c=>c.classList.remove('picked'));
+    d.classList.add('picked');
+    const rev=document.getElementById('equip-reveal');
+    rev.classList.add('show');
+    document.getElementById('equip-q').innerHTML=e.q;
+    document.getElementById('equip-sub').textContent=e.sub;
+  };
+  eg.appendChild(d);
+});
+
+/* ============================================================
+   P3 — calculadora (barras independientes)
+   ============================================================ */
+const invS=document.getElementById('invSlider'),errS=document.getElementById('errSlider');
+const invV=document.getElementById('invVal'),errV=document.getElementById('errVal');
+const riskNum=document.getElementById('riskNum'),riskFill=document.getElementById('riskFill');
+const fmt=n=>'$ '+Math.round(n).toLocaleString('es-MX');
+function paint(el){const min=+el.min,max=+el.max,v=+el.value,p=(v-min)/(max-min)*100;el.style.background=`linear-gradient(to right,var(--vino) 0%,var(--vino) ${p}%,rgba(255,255,255,.12) ${p}%)`;}
+let shown=0;
+function calc(){
+  const inv=+invS.value,err=+errS.value/100;
+  invV.textContent=fmt(inv);errV.textContent=Math.round(err*100)+'%';
+  const target=inv*err,start=shown,t0=performance.now();
+  (function step(t){const k=Math.min((t-t0)/350,1);shown=start+(target-start)*k;riskNum.textContent=fmt(shown);if(k<1)requestAnimationFrame(step);})(performance.now());
+  riskFill.style.width=((err-0.05)/(0.60-0.05)*100)+'%';
+  paint(invS);paint(errS);
+}
+invS.oninput=calc;errS.oninput=calc;calc();
+
+/* ============================================================
+   P4 — flujo animado (línea de vida que recorre etapas)
+   ============================================================ */
+const flow=[
+  {n:'01',t:'Recibo',s:'Harina · azúcar · grasas',ico:'truck',obs:['Tiempos de descarga de pipa y tarima','Verificación de lote y caducidad','Cuellos en andén y espera de unidades','Entradas vs. orden de compra']},
+  {n:'02',t:'Almacén MP',s:'Materia prima · temp. controlada',ico:'cold',obs:['Control de temperatura y humedad','Rotación PEPS de insumos','Densidad y ubicaciones de almacenaje','Mermas por insumo vencido']},
+  {n:'03',t:'Producción',s:'Amasado · horneo',ico:'oven',obs:['Abasto de línea sin paros','Sincronía amasado–horneo','Tiempos muertos entre lotes','Trazabilidad de cada producción']},
+  {n:'04',t:'Producto terminado',s:'Pan · pastel',ico:'bread',obs:['Enfriamiento y tiempos de espera','Manejo sin dañar producto','Acumulación antes de empaque','Identificación y etiquetado']},
+  {n:'05',t:'Empaque',s:'Embolsado · encajado',ico:'box',obs:['Balance de carga entre líneas','Retrabajos por empaque defectuoso','Cuello horneo → empaque','Productividad por persona']},
+  {n:'06',t:'Embarque',s:'Ruteo a tiendas',ico:'ship',obs:['Consolidación de pedidos por ruta','Tiempos de carga de unidad','Errores de surtido a tienda','Trazabilidad al punto de venta']},
+];
+function fIco(t){const m={
+  truck:'<rect x="2" y="9" width="17" height="13" rx="1.6" stroke="currentColor" stroke-width="2.2"/><path d="M19 13h7l4 4v5h-11z" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="26" r="2.4" fill="currentColor"/><circle cx="24" cy="26" r="2.4" fill="currentColor"/>',
+  cold:'<path d="M17 3v28M6 9l22 16M28 9L6 25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  oven:'<rect x="4" y="5" width="26" height="24" rx="2.5" stroke="currentColor" stroke-width="2.2"/><path d="M4 12h26" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="8.5" r="1.4" fill="currentColor"/><path d="M12 18a5 5 0 0110 0" stroke="currentColor" stroke-width="2.2"/>',
+  bread:'<path d="M6 20c0-7 5-11 11-11s11 4 11 11v3a2 2 0 01-2 2H8a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2.2"/><path d="M13 14v9M19 14v9" stroke="currentColor" stroke-width="2"/>',
+  box:'<path d="M17 4l13 6v13l-13 6-13-6V10z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 10l13 6 13-6M17 16v13" stroke="currentColor" stroke-width="2.2"/>',
+  ship:'<path d="M5 20h24l-3 7H8z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 6v14M17 6l7 4-7 3" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>'
+};return `<svg class="flow-ico" viewBox="0 0 34 34" fill="none">${m[t]}</svg>`;}
+const ft=document.getElementById('flow-track'),pipsBox=document.getElementById('flow-pips');
+flow.forEach((f,i)=>{
+  const d=document.createElement('div');d.className='flow-step'+(i===0?' on':'');
+  d.innerHTML=`<div class="flow-num">${f.n}</div>${fIco(f.ico)}<h4>${f.t}</h4><div class="ftiny">${f.s}</div>`;
+  d.onclick=()=>{stopFlow();flowIdx=i;setStep(i);};
+  ft.appendChild(d);
+  const pip=document.createElement('div');pip.className='flow-pip'+(i===0?' lit':'');
+  pip.style.left=((i+0.5)/flow.length*100)+'%';
+  pipsBox.appendChild(pip);
+});
+const pips=[...pipsBox.children];
+function setStep(i){
+  document.querySelectorAll('.flow-step').forEach((s,j)=>s.classList.toggle('on',j===i));
+  pips.forEach((p,j)=>p.classList.toggle('lit',j<=i));
+  document.getElementById('lfill').style.width=((i+0.5)/flow.length*100)+'%';
+  const f=flow[i];
+  document.getElementById('flow-detail').innerHTML=
+    `<h3><span>${f.n} ·</span> ${f.t} <span style="color:var(--texto-tenue);font-weight:400;font-size:15px">— ${f.s}</span></h3>
+     <div class="muted" style="font-size:13.5px">Lo que observamos y medimos aquí:</div>
+     <div class="obs">${f.obs.map(o=>`<div>${o}</div>`).join('')}</div>`;
+}
+let flowTimer=null,flowIdx=0;
+function startFlow(){
+  stopFlow();flowIdx=0;setStep(0);
+  flowTimer=setInterval(()=>{flowIdx=(flowIdx+1)%flow.length;setStep(flowIdx);},2600);
+}
+function stopFlow(){if(flowTimer){clearInterval(flowTimer);flowTimer=null;}}
+setStep(0);
+
+/* ============================================================
+   P5 — radiografía animada con escaneo + KPIs
+   ============================================================ */
+const xray=document.getElementById('xray-stage');
+xray.innerHTML=`
+<svg id="xraySvg" viewBox="0 0 900 320" style="width:100%;display:block">
+  <defs>
+    <linearGradient id="scanG" x1="0" x2="1"><stop offset="0" stop-color="rgba(201,162,75,0)"/><stop offset=".5" stop-color="rgba(201,162,75,.45)"/><stop offset="1" stop-color="rgba(201,162,75,0)"/></linearGradient>
+    <linearGradient id="rackFill" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9B2C3A"/><stop offset="1" stop-color="#5C141E"/></linearGradient>
+    <!-- montacargas vertical CARGADO (verde) - vista de planta, mira hacia ARRIBA -->
+    <g id="vForkLoaded">
+      <rect x="-6" y="-3" width="12" height="13" rx="1.5" fill="#4ad07d" fill-opacity=".12" stroke="#4ad07d" stroke-width="1.6"/>
+      <rect x="-5" y="-11" width="10" height="9" rx="1" fill="#4ad07d" fill-opacity=".5" stroke="#4ad07d" stroke-width="1.3"/>
+      <path d="M-3 -11v-3M3 -11v-3" stroke="#4ad07d" stroke-width="1.4"/>
+    </g>
+    <!-- montacargas vertical VACÍO (rojo) - mira hacia ABAJO -->
+    <g id="vForkEmpty">
+      <rect x="-6" y="-10" width="12" height="13" rx="1.5" fill="none" stroke="#E8636F" stroke-width="1.6"/>
+      <rect x="-5" y="2" width="10" height="9" rx="1" fill="none" stroke="#E8636F" stroke-width="1.3" stroke-dasharray="2 2"/>
+      <path d="M-3 11v3M3 11v3" stroke="#E8636F" stroke-width="1.4"/>
+    </g>
+    <!-- caja sellada con cinta (verde) -->
+    <g id="sealedBox">
+      <rect x="-6" y="-6" width="12" height="12" rx="1.5" fill="#4ad07d" fill-opacity=".2" stroke="#4ad07d" stroke-width="1.5"/>
+      <path d="M-6 -1.5h12" stroke="#4ad07d" stroke-width="1.4"/>
+      <path d="M0 -6v12" stroke="#4ad07d" stroke-width="1" stroke-opacity=".7"/>
+    </g>
+  </defs>
+  <rect width="900" height="320" fill="#0f0f11"/>
+  <g stroke="rgba(255,255,255,.045)">${Array.from({length:10},(_,i)=>`<line x1="${i*90}" y1="0" x2="${i*90}" y2="320"/>`).join('')}${Array.from({length:5},(_,i)=>`<line x1="0" y1="${i*64}" x2="900" y2="${i*64}"/>`).join('')}</g>
+
+  <!-- ZONA RECIBO (franja superior) -->
+  <rect x="0" y="0" width="900" height="40" fill="rgba(155,44,58,.14)"/>
+  <text x="14" y="25" fill="#C98A92" font-size="12" font-family="Inter" font-weight="600">RECIBO · materia prima</text>
+  ${[120,300,480,660,840].map((cx,i)=>`<path d="M${cx} 8 v18 m-4 -5 l4 5 4 -5" stroke="#9B2C3A" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><animate attributeName="opacity" values=".2;.8;.2" dur="2.2s" begin="${i*0.3}s" repeatCount="indefinite"/></path>`).join('')}
+
+  <!-- ZONA EMBARQUE (franja inferior) -->
+  <rect x="0" y="280" width="900" height="40" fill="rgba(155,44,58,.14)"/>
+  <text x="14" y="305" fill="#C98A92" font-size="12" font-family="Inter" font-weight="600">EMBARQUE · producto terminado</text>
+
+  <!-- RACKS verticales (bloques) con pasillos entre ellos -->
+  ${[0,1,2,3,4,5].map((c)=>{
+    const aisleW=128, rackW=70, x0=40+c*aisleW;
+    return `<g>
+      <rect x="${x0}" y="54" width="${rackW}" height="216" rx="3" fill="rgba(255,255,255,.035)" stroke="rgba(255,255,255,.10)"/>
+      ${[0,1,2,3].map(r=>`
+        <rect x="${x0+5}" y="${62+r*52}" width="${rackW-10}" height="44" rx="2" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.06)"/>
+        <rect x="${x0+8}" y="${66+r*52}" width="${rackW-16}" height="36" rx="1.5" fill="url(#rackFill)" opacity="0.8">
+          <animate attributeName="opacity" values="0.35;0.85;0.35" dur="${3+c*0.25+r*0.4}s" repeatCount="indefinite"/>
+        </rect>`).join('')}
+    </g>`;
+  }).join('')}
+
+  <!-- MONTACARGAS verticales en pasillos: VERDE sube cargado (recibo->rack) -->
+  ${[0,1,2,3,4].map(a=>{
+    const ax = 139 + a*128; // centro de pasillo
+    const dur = 4.8 + a*0.5;
+    return `<use href="#vForkLoaded" opacity="0"><animateMotion dur="${dur}s" begin="${a*0.7}s" repeatCount="indefinite" path="M${ax} 270 V66"/><animate attributeName="opacity" values="0;1;1;1;0" keyTimes="0;0.06;0.5;0.92;1" dur="${dur}s" begin="${a*0.7}s" repeatCount="indefinite"/></use>`;
+  }).join('')}
+
+  <!-- banda transportadora de salida (embarque, horizontal abajo) -->
+  <line x1="20" y1="298" x2="880" y2="298" stroke="#4ad07d" stroke-width="2" stroke-dasharray="5 10" opacity=".4">
+    <animate attributeName="stroke-dashoffset" values="0;-15" dur="0.7s" repeatCount="indefinite"/>
+  </line>
+  ${[0,1,2,3,4].map(i=>`<use href="#sealedBox" y="298"><animate attributeName="x" values="20;880" dur="7s" begin="${i*1.4}s" repeatCount="indefinite"/></use>`).join('')}
+
+  <!-- scan bar -->
+  <rect id="scanbar" x="-120" y="0" width="120" height="320" fill="url(#scanG)" opacity="0"/>
+
+  <!-- problems overlay (toggle) -->
+  <g id="problems" opacity="0" style="transition:opacity .6s">
+    <!-- MONTACARGAS ROJO baja en vacío por un pasillo (viaje de retorno improductivo) -->
+    ${[1,3].map(a=>{
+      const ax = 139 + a*128, dur = 5.2 + a*0.4;
+      return `<use href="#vForkEmpty" opacity="0"><animateMotion dur="${dur}s" begin="${a*0.5}s" repeatCount="indefinite" path="M${ax} 66 V270"/><animate attributeName="opacity" values="0;1;1;1;0" keyTimes="0;0.06;0.5;0.92;1" dur="${dur}s" begin="${a*0.5}s" repeatCount="indefinite"/></use>`;
+    }).join('')}
+    ${[{x:165,y:115,t:'Merma por caducidad'},{x:300,y:235,t:'PEPS mal ejecutado'},{x:455,y:150,t:'Cuello horneo → empaque'},{x:600,y:215,t:'Viaje en vacío'},{x:560,y:95,t:'Tiempo muerto'}].map(p=>`
+      <g><circle cx="${p.x}" cy="${p.y}" r="7" fill="#E8636F"><animate attributeName="r" values="7;11;7" dur="2s" repeatCount="indefinite"/></circle>
+      <circle cx="${p.x}" cy="${p.y}" r="3" fill="#fff"/>
+      <rect x="${p.x+12}" y="${p.y-12}" width="${p.t.length*6.3+16}" height="23" rx="6" fill="rgba(232,99,111,.18)" stroke="rgba(232,99,111,.5)"/>
+      <text x="${p.x+20}" y="${p.y+3.5}" fill="#F6D2D5" font-size="12" font-family="Inter">${p.t}</text></g>`).join('')}
+  </g>
+</svg>`;
+const kpis=[
+  {n:'−18%',l:'Productividad perdida en cuellos no medidos'},
+  {n:'×3',l:'Viajes en vacío del montacargas evitables'},
+  {n:'7%',l:'Merma de insumo por PEPS mal ejecutado'},
+  {n:'40%',l:'Inversión en riesgo sin diagnóstico previo'},
+];
+const kbox=document.getElementById('xray-kpis');
+kpis.forEach(k=>{const d=document.createElement('div');d.className='xray-kpi';d.innerHTML=`<div class="kn">${k.n}</div><div class="kl">${k.l}</div>`;kbox.appendChild(d);});
+let xrayOn=false;
+document.getElementById('xraySwitch').onclick=function(){
+  xrayOn=!xrayOn;this.classList.toggle('on',xrayOn);
+  const sb=document.getElementById('scanbar');
+  if(xrayOn){
+    // scan animation
+    sb.setAttribute('opacity','1');
+    let pos=-120,t0=performance.now();
+    (function scan(t){const k=Math.min((t-t0)/900,1);pos=-120+k*1020;sb.setAttribute('x',pos);
+      if(k<1)requestAnimationFrame(scan);else{sb.setAttribute('opacity','0');}})(performance.now());
+    setTimeout(()=>{document.getElementById('problems').setAttribute('opacity','1');
+      document.querySelectorAll('.xray-kpi').forEach((e,i)=>setTimeout(()=>e.classList.add('show'),i*120));},450);
+  }else{
+    document.getElementById('problems').setAttribute('opacity','0');
+    document.querySelectorAll('.xray-kpi').forEach(e=>e.classList.remove('show'));
+  }
+};
+
+/* ============================================================
+   P6 — growth chart (animado)
+   ============================================================ */
+function drawGrowth(){
+  const c=document.getElementById('growthChart');if(!c)return;
+  const x=c.getContext('2d'),W=c.width=c.offsetWidth,H=c.height;
+  const data=[100,128,162,205,255,310],max=330;
+  const years=['Hoy','Año 1','Año 2','Año 3','Año 4','Año 5'];
+  const pctEl=document.getElementById('growthPct');
+  const yearsEl=document.getElementById('growthYears');
+  yearsEl.innerHTML=years.map((y,i)=>`<span${i===years.length-1?' style="color:var(--oro-claro);font-weight:600"':''}>${y}</span>`).join('');
+  const finalPct=Math.round((data[data.length-1]/data[0]-1)*100); // +210%
+  const n=data.length;
+  // reset visible state immediately
+  x.clearRect(0,0,W,H);pctEl.textContent='+0%';
+  let t0=performance.now()+250;
+  (function frame(t){
+    if(t<t0){requestAnimationFrame(frame);return;}
+    const k=Math.min((t-t0)/1700,1),bw=W/n;
+    x.clearRect(0,0,W,H);
+    data.forEach((v,i)=>{
+      // cada barra ocupa una ventana de tiempo solapada; la ÚLTIMA termina justo en k=1
+      const start=(i/n)*0.55;          // arranque escalonado (hasta 0.55 del tiempo)
+      const span=1-start;              // dispone del resto del tiempo para completar
+      const local=Math.max(0,Math.min(1,(k-start)/span));
+      const e=1-Math.pow(1-local,3);   // easeOut
+      const bh=(v/max)*(H-12)*e,gx=i*bw+bw*.2,gw=bw*.6,gy=H-bh;
+      const g=x.createLinearGradient(0,gy,0,H);
+      if(i===n-1){g.addColorStop(0,'#E0C079');g.addColorStop(1,'#C9A24B');}
+      else{g.addColorStop(0,'#9B2C3A');g.addColorStop(1,'#5C141E');}
+      x.fillStyle=g;const r=5;
+      if(bh>1){x.beginPath();x.moveTo(gx,H);x.lineTo(gx,gy+r);x.arcTo(gx,gy,gx+r,gy,r);
+      x.lineTo(gx+gw-r,gy);x.arcTo(gx+gw,gy,gx+gw,gy+r,r);x.lineTo(gx+gw,H);x.closePath();x.fill();}
+    });
+    const curPct=Math.round(finalPct*(1-Math.pow(1-k,3)));
+    pctEl.textContent='+'+curPct+'%';
+    if(k<1)requestAnimationFrame(frame);
+    else{ // garantizar estado final perfecto: todas al 100%
+      x.clearRect(0,0,W,H);
+      data.forEach((v,i)=>{
+        const bh=(v/max)*(H-12),gx=i*bw+bw*.2,gw=bw*.6,gy=H-bh;
+        const g=x.createLinearGradient(0,gy,0,H);
+        if(i===n-1){g.addColorStop(0,'#E0C079');g.addColorStop(1,'#C9A24B');}
+        else{g.addColorStop(0,'#9B2C3A');g.addColorStop(1,'#5C141E');}
+        x.fillStyle=g;const r=5;
+        x.beginPath();x.moveTo(gx,H);x.lineTo(gx,gy+r);x.arcTo(gx,gy,gx+r,gy,r);
+        x.lineTo(gx+gw-r,gy);x.arcTo(gx+gw,gy,gx+gw,gy+r,r);x.lineTo(gx+gw,H);x.closePath();x.fill();
+      });
+      pctEl.textContent='+'+finalPct+'%';
+    }
+  })(performance.now());
+}
+let growthBound=false;
+function initGrowth(){
+  drawGrowth();
+  if(!growthBound){
+    growthBound=true;
+    document.getElementById('growthReplay').onclick=()=>drawGrowth();
+  }
+}
+
+/* ============================================================
+   P7 — flip cards
+   ============================================================ */
+const entregables=[
+  {n:'01',t:'Layout conceptual',b:'El plano del almacén optimizado: dónde va cada zona para que el flujo deje de pelear contra el espacio.'},
+  {n:'02',t:'Flujos de materiales',b:'El recorrido ideal de la harina al embarque, sin cruces ni viajes en vacío que hoy cuestan horas.'},
+  {n:'03',t:'Equipamiento justo',b:'Qué equipo pedir — el que la operación demuestra que necesita, no el que se cree necesario.'},
+  {n:'04',t:'Proyección a 5 años',b:'Cuánto se puede crecer en charolas por turno y la ruta concreta para lograrlo.'},
+  {n:'05',t:'Órdenes de magnitud',b:'Cuánto cuesta cada solución, para presupuestar con números reales y no con suposiciones.'},
+  {n:'06',t:'Secuencia de implementación',b:'En qué orden invertir: primero los quick-wins de alto impacto y baja inversión.'},
+];
+const fg=document.getElementById('flip-grid');
+entregables.forEach(e=>{
+  const d=document.createElement('div');d.className='flip';
+  d.innerHTML=`<div class="flip-in">
+    <div class="flip-face flip-front"><div class="fnum">${e.n}</div><h4>${e.t}</h4><div class="hint">↻ Toca para ver qué decides con esto</div></div>
+    <div class="flip-face flip-back"><div><div class="bt">${e.t}</div><p>${e.b}</p></div></div></div>`;
+  d.onclick=()=>d.classList.toggle('flipped');
+  fg.appendChild(d);
+});
+
+/* P8 own cards */
+const owns=[
+  {i:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z',t:'Te lo quedas',p:'El examen de la operación queda en tus manos para usarlo cuando y como quieras.'},
+  {i:'M12 3l3 6 6 .8-4.5 4.2 1.2 6L12 17l-5.9 3 1.2-6L3 9.8 9 9z',t:'Sin amarres',p:'Implementa con nosotros o con quien prefieras: la decisión informada ya es tuya.'},
+  {i:'M4 12a8 8 0 1016 0 8 8 0 00-13-6M4 5v4h4',t:'Tu inversión trabaja',p:'Si implementas con Invenova, lo invertido en el LAI juega a tu favor en el proyecto.'},
+];
+const ownRow=document.getElementById('own-row');
+owns.forEach(o=>{const d=document.createElement('div');d.className='own-card';
+  d.innerHTML=`<svg class="oico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${o.i}"/></svg><h4>${o.t}</h4><p>${o.p}</p>`;
+  ownRow.appendChild(d);});
+
+/* ============================================================
+   P8C/P8D — Calculadora de ROI
+   ============================================================ */
+const LAI_PRICE=287500;
+const roiInvS=document.getElementById('roiInvSlider'),roiEffS=document.getElementById('roiEffSlider');
+if(roiInvS&&roiEffS){
+  const roiInv=document.getElementById('roiInv'),roiEff=document.getElementById('roiEff');
+  const roiSave=document.getElementById('roiSave'),roiPayback=document.getElementById('roiPayback'),roiPct=document.getElementById('roiPct');
+  const fmtMx=n=>'$ '+Math.round(n).toLocaleString('es-MX');
+  function paintR(el){const min=+el.min,max=+el.max,v=+el.value,p=(v-min)/(max-min)*100;el.style.background=`linear-gradient(to right,var(--vino) 0%,var(--vino) ${p}%,rgba(255,255,255,.12) ${p}%)`;}
+  let roiShown=0;
+  function calcROI(){
+    const inv=+roiInvS.value, eff=+roiEffS.value/100;
+    roiInv.textContent=fmtMx(inv); roiEff.textContent=Math.round(eff*100)+'%';
+    const annualSave=inv*eff;
+    // animate save number
+    const start=roiShown,t0=performance.now();
+    (function step(t){const k=Math.min((t-t0)/350,1);roiShown=start+(annualSave-start)*k;roiSave.textContent=fmtMx(roiShown);if(k<1)requestAnimationFrame(step);})(performance.now());
+    // payback en meses = LAI / (ahorro mensual)
+    const monthlySave=annualSave/12;
+    const months=monthlySave>0?LAI_PRICE/monthlySave:0;
+    roiPayback.textContent = months<1 ? 'menos de 1 mes' : months.toFixed(1).replace('.',',')+' meses';
+    // % que representa el LAI de la inversión
+    const pctNum=(LAI_PRICE/inv*100);
+    const pctRounded = pctNum<1?+pctNum.toFixed(1):Math.round(pctNum);
+    roiPct.textContent = pctRounded+'%';
+    const inv2=document.getElementById('roiPctInv');
+    if(inv2) inv2.textContent = (100-pctRounded)+'%';
+    paintR(roiInvS);paintR(roiEffS);
+  }
+  roiInvS.oninput=calcROI; roiEffS.oninput=calcROI; calcROI();
+}
+
+/* P8F — por qué sí invertir */
+const whys=[
+  {i:'M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z',t:'Decisión con datos, no corazonadas',p:'Inviertes en lo que tu operación demuestra que necesita, no en lo que parece.'},
+  {i:'M12 2l3 6 6 .8-4.5 4.2 1.2 6L12 17l-5.9 3 1.2-6L3 8.8 9 8z',t:'Cero riesgo: el LAI es tuyo',p:'Te quedas el diagnóstico completo, implementes con quien implementes.'},
+  {i:'M4 12a8 8 0 1016 0 8 8 0 00-13-6M4 5v4h4',t:'Tu inversión se acredita',p:'Si implementas con Invenova, el monto del LAI trabaja a tu favor en el proyecto.'},
+  {i:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',t:'Protege tu inocuidad',p:'Cada solución respeta tu certificación FSSC 22000 y la trazabilidad del pan.'},
+];
+const whyGrid=document.getElementById('why-grid');
+if(whyGrid){whys.forEach(w=>{const d=document.createElement('div');d.className='why-card';
+  d.innerHTML=`<div class="wi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${w.i}"/></svg></div><div><h4>${w.t}</h4><p>${w.p}</p></div>`;
+  whyGrid.appendChild(d);});}
+
+
+/* ============================================================
+   P9 — Asistente LAI (IA en vivo vía backend + respaldo offline)
+   ============================================================ */
+
+/* ┌────────────────────────────────────────────────────────┐
+   │  CONFIGURACIÓN DEL ASISTENTE EN VIVO                    │
+   │                                                        │
+   │  Pega aquí la URL de tu Cloudflare Worker para activar │
+   │  la IA en vivo. Déjalo vacío ("") para usar solo el    │
+   │  respaldo offline (respuestas preconfiguradas).        │
+   │                                                        │
+   │  Ejemplo:                                              │
+   │  const BACKEND_URL = "https://lai-asistente.tucuenta.workers.dev";
+   └────────────────────────────────────────────────────────┘ */
+const BACKEND_URL = ""; // ← pega aquí la URL de tu Worker
+
+const KB=`Eres el "Asistente LAI" de Invenova, conversando con Industrias Blé (panificación y pastelería
+industrial, CEDIS en Tecámac, Estado de México, +250 empleados, certificada FSSC 22000 con un SGIA de
+inocuidad). Tu meta es persuadir, con calidez y datos, de que la mejor inversión HOY es el LAI
+(Levantamiento y Análisis Intralogístico), ANTES de comprar equipos.
+ESTILO: responde SIEMPRE en español, cálido y claro, 2-4 frases. Usa **negritas** en 1-2 ideas clave.
+Usa SIEMPRE "LAI". Nunca des precios. Encuadra la compra a ciegas como un patrón común del SECTOR,
+nunca como error de las personas de Blé. Habla de su operación real: harina/azúcar/grasas, horneo,
+pan y pastel, empaque, embarque, PEPS, temperatura, trazabilidad, inocuidad FSSC 22000.
+HECHOS: el LAI es un diagnóstico integral; mapeamos del recibo de materia prima al embarque; dura ~10 a
+12 semanas; requiere de Blé un Patrocinador (decisor) y un Enlace Operativo, info operativa y espacio de
+trabajo; entregables: layout conceptual, flujos de materiales, equipamiento necesario, proyección a 5
+años, órdenes de magnitud de inversión y secuencia de implementación.
+ARGUMENTOS: (1) comprar equipo sin diagnóstico arriesga invertir en la solución equivocada
+(sobre-dimensionar, subutilizar o no atacar el cuello real); (2) CERO RIESGO: el resultado del LAI es
+PROPIEDAD de Blé, aunque no implementen con Invenova se lo llevan y pueden usarlo con quien quieran;
+(3) si implementan con Invenova, su inversión en el LAI trabaja a su favor; (4) el LAI protege su
+certificación de inocuidad. Si preguntan fuera de alcance, redirige al valor del LAI o sugiere contactar
+a Jaime A. Gómez (Comercial) o Pedro Carreras Q. (Director).
+DATOS VERIFICADOS DE INVENOVA (úsalos, no inventes otros): se dedica al diseño y automatización de
+centros de distribución; presencia en México (CDMX, Av. Coyoacán 1878 Col. del Valle), Canadá (Ottawa)
+y EE.UU. (Wilmington, Delaware); catálogo: clasificación (Pick/Put-to-Light, Tray Sorters), manejo de
+materiales (conveyors motorizados/gravedad/aéreos), almacenamiento (mezzanine, shelving/racking),
+tecnología (WMS/WCS, WES, RFiD, Business Intelligence), automatización y robótica (AGVs, AS/RS Mini
+Loads). Contacto: comercial@invenova.com.mx, info@invenova.com.mx, +52 (55) 5534 2410, www.invenova.mx.
+Fases del LAI: Reconocimiento, Diagnóstico, Diseño de soluciones conceptuales y Plan Técnico Básico.
+NO inventes años de experiencia, número de proyectos ni nombres de clientes; si los piden, ofrece
+conectar con el equipo comercial.`;
+const sugerencias=['¿Qué incluye exactamente el LAI?','¿Por qué no comprar el equipo directamente?','¿Cuánto tiempo toma y qué necesitan de nosotros?','¿Qué pasa si al final no implemento con Invenova?'];
+const sg=document.getElementById('suggest');
+sugerencias.forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>{document.getElementById('chatInput').value=q;sendChat();};sg.appendChild(b);});
+const log=document.getElementById('chatLog'),input=document.getElementById('chatInput'),history=[];
+function addMsg(text,who){const m=document.createElement('div');m.className='msg '+who;m.innerHTML=who==='bot'?mdBold(text):esc(text);log.appendChild(m);log.scrollTop=log.scrollHeight;return m;}
+function mdBold(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');}
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+addMsg('Hola 👋 Soy el Asistente LAI de Invenova. Puedo explicarte por qué, para una operación de panificación como la de Blé, **empezar por el LAI es la decisión más rentable**. ¿Qué te gustaría saber?','bot');
+let busy=false;
+async function sendChat(){
+  const q=input.value.trim();if(!q||busy)return;busy=true;input.value='';
+  addMsg(q,'user');history.push({role:'user',content:q});
+  const typing=document.createElement('div');typing.className='chat-typing';typing.innerHTML='<span></span><span></span><span></span>';
+  log.appendChild(typing);log.scrollTop=log.scrollHeight;
+
+  // Si hay backend configurado, usa la IA en vivo; si no, respaldo offline.
+  if(BACKEND_URL){
+    try{
+      const res=await fetch(BACKEND_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({messages:history.slice(-10)})
+      });
+      const data=await res.json();
+      typing.remove();
+      const txt=(data&&data.reply)?data.reply:fallback(q);
+      addMsg(txt,'bot');history.push({role:'assistant',content:txt});
+    }catch(e){
+      typing.remove();
+      const txt=fallback(q);addMsg(txt,'bot');history.push({role:'assistant',content:txt});
+    }
+  }else{
+    // Sin backend: respaldo offline (pequeña pausa para que se sienta natural)
+    setTimeout(()=>{
+      typing.remove();
+      const txt=fallback(q);addMsg(txt,'bot');history.push({role:'assistant',content:txt});
+    },450);
+  }
+  busy=false;
+}
+document.getElementById('chatSend').onclick=sendChat;
+input.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+function fallback(q){
+  const s=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); // sin acentos
+  const has=(...w)=>w.some(x=>s.includes(x));
+
+  // --- SALUDOS / CORTESIA ---
+  if(has('hola','buenas','buenos dias','buen dia','que tal','saludos','hey'))
+    return 'Hola 👋 Con gusto te ayudo. Soy el Asistente LAI de Invenova. Puedo contarte qué es el **LAI**, qué incluye, cuánto dura, qué necesitamos de Blé o por qué conviene empezar por aquí. ¿Qué te gustaría saber?';
+  if(has('gracias','muchas gracias','te agradezco'))
+    return '¡Con gusto! Si te queda cualquier otra duda sobre el **LAI**, aquí estoy. Y cuando quieras dar el siguiente paso, te conecto con Jaime A. Gómez (Comercial) o Pedro Carreras Q. (Director).';
+  if(has('adios','hasta luego','nos vemos','bye'))
+    return 'Gracias por tu tiempo. Cuando quieras retomar, el equipo de Invenova está listo para ayudarte a empezar por el **LAI**. 👋';
+
+  // --- PRECIO / COSTO / PAGO ---
+  if(has('precio','costo','cuesta','cuanto vale','inversion','cotizacion','presupuesto','pago','anticipo','factura','iva'))
+    return 'El detalle de inversión va en la cotización formal del proyecto, no en esta presentación. Lo importante del **LAI** es que su resultado es **tuyo**, y si implementas con Invenova esa inversión trabaja a tu favor en el proyecto. Para el monto y condiciones de pago, te comparto el contacto de Jaime A. Gómez (Comercial).';
+
+  // --- TIEMPO / DURACION ---
+  if(has('tiempo','dura','duracion','semana','cuanto tarda','plazo','cuando','rapido'))
+    return 'El **LAI** toma aproximadamente **10 a 12 semanas**, siempre que tengamos acceso oportuno a la información. Al cierre recibes el diagnóstico completo con layout, flujos, equipamiento, proyección a 5 años y la secuencia de implementación.';
+
+  // --- QUE NECESITAN DE BLE / REQUISITOS ---
+  if(has('necesitan de','que necesitan','requiero','requisito','de mi parte','de nuestra parte','que pides','que ocupan','patrocinador','enlace'))
+    return 'De parte de Blé necesitamos: un **Patrocinador** (la persona que decide y da seguimiento), un **Enlace Operativo** (quien nos abre la información del día a día), acceso a los datos de la operación y un espacio de trabajo con internet. Nosotros ponemos todo el equipo técnico.';
+
+  // --- CERO RIESGO / PROPIEDAD / OTRO PROVEEDOR ---
+  if(has('no implement','otro proveedor','otra empresa','propiedad','me lo quedo','es mio','pierdo','riesgo','y si no','sin compromiso','obliga','amarr','exclusiv'))
+    return 'Cero riesgo: el resultado del **LAI es de tu propiedad**. Aunque decidas no implementar con Invenova, te llevas el diagnóstico completo del almacén y podrías ejecutarlo con quien elijas. No hay amarre ni exclusividad — **no pierdes nada**.';
+
+  // --- POR QUE NO COMPRAR EQUIPO DIRECTO ---
+  if(has('por que no comprar','comprar directo','equipo directo','directamente','directo','sin lai','ya se que quiero','para que el lai','por que lai','necesito el lai','vale la pena','mejor compro'))
+    return 'Comprar equipo sin diagnóstico arriesga invertir en la solución equivocada: sobre-dimensionar, subutilizar o no atacar el verdadero cuello de botella. Muchas empresas del sector caen en eso. El **LAI** mide tu operación real y te dice **exactamente qué pedir y por qué**, antes de gastar.';
+
+  // --- QUE ES / QUE INCLUYE / ENTREGABLES ---
+  if(has('que es','que incluye','incluye','entrega','entregable','que recibo','que me dan','alcance','consiste'))
+    return 'El **LAI** (Levantamiento y Análisis Intralogístico) mapea toda tu operación, del recibo de materia prima al embarque. Entregamos: **layout conceptual**, **flujos de materiales**, **equipamiento necesario**, **soluciones con proyección a 5 años**, **órdenes de magnitud de inversión** y la **secuencia de implementación** (empezando por los quick-wins).';
+
+  // --- PROCESO / METODOLOGIA / FASES ---
+  if(has('proceso','metodologia','fases','etapas','como lo hacen','como funciona','pasos','diagnostico','reconocimiento'))
+    return 'El **LAI** sigue cuatro fases: **Reconocimiento** (levantamiento de información y procesos actuales), **Diagnóstico** (identificar áreas de oportunidad), **Diseño de soluciones conceptuales** y el **Plan Técnico Básico** (layout, presupuestos y quick-wins). Todo basado en datos reales de tu operación, no en supuestos.';
+
+  // --- PROYECCION 5 AÑOS / CRECIMIENTO ---
+  if(has('5 anos','cinco anos','crecer','crecimiento','futuro','proyeccion','escalar','expansion'))
+    return 'El **LAI** proyecta tu operación a **5 años**: cuánto puedes crecer en volumen (charolas/turno), qué flujos lo permiten y en qué secuencia conviene invertir para llegar ahí. No solo resolvemos el hoy; trazamos la ruta de crecimiento.';
+
+  // --- INOCUIDAD / CERTIFICACION / FSSC ---
+  if(has('inocuidad','fssc','22000','certific','trazab','calidad','sanidad','contaminacion','bpm','poes'))
+    return 'El **LAI** respeta y protege tu certificación de inocuidad (**FSSC 22000** y tu SGIA): cada equipo y flujo que proponemos cuida la cadena de inocuidad y la trazabilidad del pan. Automatizar sin este análisis puede poner en riesgo tu certificación.';
+
+  // --- EQUIPO DE TRABAJO INVENOVA ---
+  if(has('equipo de trabajo','quien hace','quienes','consultor','analista','project manager','personal','trabaja en'))
+    return 'Invenova aporta un equipo completo: **líder de proyecto**, **project manager**, **analistas de métodos y de sistemas**, **consultores**, **desarrolladores** y **dibujantes**. Un PM dirige el proyecto y un consultor supervisa el avance semanal, con reunión de comité al menos una vez al mes.';
+
+  // --- QUE HACE INVENOVA / EXPERIENCIA / EMPRESA ---
+  if(has('quien es invenova','que hace invenova','invenova','experiencia','trayectoria','sobre ustedes','quienes son','a que se dedican','años en','casos'))
+    return 'Invenova se dedica al **diseño y automatización de centros de distribución**, transformando almacenes con experiencia, tecnología y software de vanguardia. Tenemos presencia en **México, Canadá y Estados Unidos**. Para casos y referencias específicas, con gusto te conecto con el equipo comercial.';
+
+  // --- SOLUCIONES / EQUIPOS / TECNOLOGIA QUE MANEJAN ---
+  if(has('soluciones','que equipos','tecnologia','sorter','clasificad','conveyor','banda','agv','amr','robot','wms','wcs','wes','rfid','rack','mezzanine','almacenamiento','automatizacion','as/rs','business intelligence','bi'))
+    return 'Invenova maneja un catálogo completo: **clasificación** (Pick/Put-to-Light, Tray Sorters), **manejo de materiales** (conveyors motorizados, por gravedad y aéreos), **almacenamiento** (mezzanines, shelving/racking), **tecnología** (WMS/WCS, WES, RFiD, Business Intelligence) y **automatización y robótica** (AGVs, AS/RS Mini Loads). El **LAI** define cuáles de estas soluciones realmente necesita tu operación.';
+
+  // --- CONTACTO ---
+  if(has('contacto','telefono','correo','email','llamar','hablar con','comunic','whatsapp','ubicacion','donde estan','direccion'))
+    return 'Con gusto. Puedes escribir a **comercial@invenova.com.mx** o **info@invenova.com.mx**, llamar al **+52 (55) 5534 2410**, o visitarnos en **www.invenova.mx**. Tus contactos directos: **Jaime A. Gómez** (Comercial) y **Pedro Carreras Q.** (Director).';
+
+  // --- INTERNACIONAL / PAISES ---
+  if(has('canada','estados unidos','usa','internacional','paises','sucursal','oficina','otro pais'))
+    return 'Invenova tiene presencia en **México** (CDMX), **Canadá** (Ottawa) y **Estados Unidos** (Wilmington, Delaware), lo que nos da acceso a tecnología y mejores prácticas internacionales para tu proyecto.';
+
+  // --- PAN / PRODUCTO / OPERACION BLE ---
+  if(has('pan','pastel','harina','panificacion','producto','horneo','masa','reposteria','ble'))
+    return 'Conocemos el flujo de una operación de panificación como la de Blé: del recibo de **harina, azúcar y grasas**, al almacén con temperatura controlada, producción y horneo, producto terminado (pan y pastel), empaque y embarque a tiendas. El **LAI** mapea cada una de esas etapas para encontrar dónde se gana eficiencia.';
+
+  // --- SIGUIENTE PASO / EMPEZAR / CONTRATAR ---
+  if(has('empezar','contratar','siguiente paso','como inicio','arrancar','quiero el lai','adelante','firmar','convenio'))
+    return '¡Excelente decisión! Para arrancar el **LAI** se define un convenio con los alcances, se asigna el Patrocinador y el Enlace Operativo, y se programa el Gantt del proyecto. El mejor siguiente paso es una llamada con **Jaime A. Gómez** (Comercial) — escribe a comercial@invenova.com.mx.';
+
+  // --- DEFAULT ---
+  return 'Buena pregunta. El **LAI** te da la radiografía completa de tu almacén: qué necesitas, cuánto cuesta y cuánto puedes crecer a 5 años — y su resultado es tu propiedad. Si quieres, dime si tu duda es sobre **alcance, tiempos, requisitos, inocuidad o costo**, o te conecto directo con Jaime A. Gómez (Comercial) o Pedro Carreras Q. (Director).';
+}
+document.getElementById('chatNote').innerHTML='Respuestas al instante sobre tu LAI: alcance, tiempos y cómo proteger tu inversión. ¿Tienes otra duda? Escríbela.';
+
+</script>
+</body>
+</html>
